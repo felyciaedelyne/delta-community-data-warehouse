@@ -178,10 +178,10 @@ def get_logo_html(size=34):
     """
 
 
-def kpi_card(label, value, sub="", icon="📌", accent=PALETTE["teal"], sub_color=PALETTE["sage"]):
+def kpi_card(label, value, sub="", accent=PALETTE["teal"], sub_color=PALETTE["navy"]):
     st.markdown(f"""
     <div class="kpi-card" style="border-top-color:{accent};">
-        <div class="kpi-lbl">{icon} {label}</div>
+        <div class="kpi-lbl">{label}</div>
         <div class="kpi-val">{value}</div>
         <div class="kpi-sub" style="color:{sub_color};">{sub}</div>
     </div>
@@ -556,11 +556,11 @@ if page == "Overview":
     both_s = 100.0 * len(set(fd_l["member_id"]) & set(fl_l.loc[fl_l["loan_balance_eom"] > 0, "member_id"])) / act_m
 
     k1, k2, k3, k4, k5 = st.columns(5)
-    with k1: kpi_card("Active Members", f"{act_m:,}", f"Attrition: {attr_r:.2f}% ({end_m_label})", "👥", PALETTE["navy"], PALETTE["coral"])
-    with k2: kpi_card("Total Deposit", f"${tot_dep/1e6:,.2f}M", f"Avg ${tot_dep/act_m:,.0f}/member", "💰", PALETTE["teal"])
-    with k3: kpi_card("Outstanding Loans", f"${out_l/1e6:,.2f}M", f"Delinquency: {del_r:.2f}%", "🏦", PALETTE["sage"], PALETTE["coral"])
-    with k4: kpi_card("Loan-to-Deposit", f"{ldr:.2f}%", "Cross-Star KPI", "⚖️", PALETTE["gold"], PALETTE["navy"])
-    with k5: kpi_card("Both Products", f"{both_s:.2f}%", "Deposit + Lending", "🔗", PALETTE["teal"])
+    with k1: kpi_card("Active Members", f"{act_m:,}", f"Attrition: {attr_r:.2f}% ({end_m_label})",PALETTE["navy"], PALETTE["coral"])
+    with k2: kpi_card("Total Deposit", f"${tot_dep/1e6:,.2f}M", f"Avg ${tot_dep/act_m:,.0f}/member", PALETTE["teal"])
+    with k3: kpi_card("Outstanding Loans", f"${out_l/1e6:,.2f}M", f"Delinquency: {del_r:.2f}%", PALETTE["sage"], PALETTE["coral"])
+    with k4: kpi_card("Loan-to-Deposit", f"{ldr:.2f}%", "Cross-Star KPI", PALETTE["gold"], PALETTE["navy"])
+    with k5: kpi_card("Both Products", f"{both_s:.2f}%", "Deposit + Lending", PALETTE["teal"])
 
     g_col = "month_label" if time_grain in ("Week", "Month") else "year"
     d_tr = fd.groupby(g_col, as_index=False)["deposit_balance_eom"].sum().assign(dep_m=lambda x: x["deposit_balance_eom"] / 1e6)
@@ -607,10 +607,10 @@ elif page == "Membership":
     prod_per_m = (mm["acc"].iloc[-1] / mm["active_m"].iloc[-1]) if len(mm) and mm["active_m"].iloc[-1] else 0.0
 
     k1, k2, k3, k4 = st.columns(4)
-    with k1: kpi_card("New Members", f"{int(mm['new_m'].sum()):,}", sel_period, "🌱", PALETTE["sage"])
-    with k2: kpi_card("Closed Memberships", f"{int(mm['closed_m'].sum()):,}", sel_period, "📉", PALETTE["coral"], PALETTE["coral"])
-    with k3: kpi_card("Avg Attrition Rate", f"{mm['attr'].mean():.2f}%", "Closed / Prev Active", "⚠️", PALETTE["coral"], PALETTE["coral"])
-    with k4: kpi_card("Products / Member", f"{prod_per_m:.2f}", f"Per {end_m_label}", "🧺", PALETTE["teal"])
+    with k1: kpi_card("New Members", f"{int(mm['new_m'].sum()):,}", sel_period, PALETTE["sage"])
+    with k2: kpi_card("Closed Memberships", f"{int(mm['closed_m'].sum()):,}", sel_period, PALETTE["coral"], PALETTE["coral"])
+    with k3: kpi_card("Avg Attrition Rate", f"{mm['attr'].mean():.2f}%", "Closed / Prev Active", PALETTE["coral"], PALETTE["coral"])
+    with k4: kpi_card("Products / Member", f"{prod_per_m:.2f}", f"Per {end_m_label}", PALETTE["teal"])
 
     c1, c2 = st.columns(2)
     with c1:
@@ -646,9 +646,9 @@ elif page == "Deposit":
     act_l = fm[fm["date_key"] == dk_hi]["active_member_count"].sum() or 1
 
     k1, k2, k3 = st.columns(3)
-    with k1: kpi_card("Total Deposit Balance", f"${fd_l['deposit_balance_eom'].sum()/1e6:,.2f}M", f"Per {end_m_label}", "💰", PALETTE["navy"])
-    with k2: kpi_card("Net Deposit Growth", f"${fd['deposit_net_change'].sum()/1e6:,.2f}M", sel_period, "📈", PALETTE["sage"])
-    with k3: kpi_card("Avg Balance / Member", f"${fd_l['deposit_balance_eom'].sum()/act_l:,.0f}", f"Per {end_m_label}", "👤", PALETTE["teal"])
+    with k1: kpi_card("Total Deposit Balance", f"${fd_l['deposit_balance_eom'].sum()/1e6:,.2f}M", f"Per {end_m_label}", PALETTE["navy"])
+    with k2: kpi_card("Net Deposit Growth", f"${fd['deposit_net_change'].sum()/1e6:,.2f}M", sel_period, PALETTE["sage"])
+    with k3: kpi_card("Avg Balance / Member", f"${fd_l['deposit_balance_eom'].sum()/act_l:,.0f}", f"Per {end_m_label}", PALETTE["teal"])
 
     g_col = "month_label" if time_grain in ("Week", "Month") else "year"
     dp = fd.groupby([g_col, "product_name"], as_index=False)["deposit_balance_eom"].sum().assign(bal_m=lambda x: x["deposit_balance_eom"] / 1e6)
@@ -669,11 +669,11 @@ elif page == "Business Lending":
     f_cnt, out_l = float(fl["loans_funded_count"].sum()), float(fl_l["loan_balance_eom"].sum())
 
     k1, k2, k3, k4, k5 = st.columns(5)
-    with k1: kpi_card("Applications", f"{apps_r:,}", sel_period, "📝", PALETTE["navy"])
-    with k2: kpi_card("Approval Rate", f"{(100*apps_a/apps_r if apps_r else 0):.1f}%", f"{apps_a:,} Approved", "✅", PALETTE["sage"])
-    with k3: kpi_card("Avg Days to Fund", f"{(fl['days_to_fund_total'].sum()/f_cnt if f_cnt else 0):.1f} d", "Target < 30 d", "⏱️", PALETTE["gold"], PALETTE["navy"])
-    with k4: kpi_card("Outst. Loan", f"${out_l/1e6:,.2f}M", f"Per {end_m_label}", "🏦", PALETTE["teal"])
-    with k5: kpi_card("Delinquency Rate", f"{(100*fl_l['delinquent_balance_eom'].sum()/out_l if out_l else 0):.2f}%", "≥ 30 Hari", "🚨", PALETTE["coral"], PALETTE["coral"])
+    with k1: kpi_card("Applications", f"{apps_r:,}", sel_period, PALETTE["navy"])
+    with k2: kpi_card("Approval Rate", f"{(100*apps_a/apps_r if apps_r else 0):.1f}%", f"{apps_a:,} Approved", PALETTE["sage"])
+    with k3: kpi_card("Avg Days to Fund", f"{(fl['days_to_fund_total'].sum()/f_cnt if f_cnt else 0):.1f} d", "Target < 30 d", PALETTE["gold"], PALETTE["navy"])
+    with k4: kpi_card("Outst. Loan", f"${out_l/1e6:,.2f}M", f"Per {end_m_label}", PALETTE["teal"])
+    with k5: kpi_card("Delinquency Rate", f"{(100*fl_l['delinquent_balance_eom'].sum()/out_l if out_l else 0):.2f}%", "≥ 30 Hari", PALETTE["coral"], PALETTE["coral"])
 
     c1, c2 = st.columns(2)
     with c1:
@@ -700,8 +700,8 @@ elif page == "Cross-Subject":
     cs["both_pct"] = 100.0 * cs["both_cnt"] / cs["active_member_count"].replace(0, np.nan)
 
     k1, k2 = st.columns(2)
-    with k1: kpi_card("Loan-to-Deposit Ratio (LDR)", f"{(cs['ldr'].iloc[-1] if len(cs) else 0):.2f}%", "Business Lending ÷ Deposit", "⚖️", PALETTE["navy"])
-    with k2: kpi_card("Share of Members with Both Products", f"{(cs['both_pct'].iloc[-1] if len(cs) else 0):.2f}%", "Lintas 3 Star (Deposit + Lending)", "🔗", PALETTE["sage"])
+    with k1: kpi_card("Loan-to-Deposit Ratio (LDR)", f"{(cs['ldr'].iloc[-1] if len(cs) else 0):.2f}%", "Business Lending ÷ Deposit", PALETTE["navy"])
+    with k2: kpi_card("Share of Members with Both Products", f"{(cs['both_pct'].iloc[-1] if len(cs) else 0):.2f}%", "Lintas 3 Star (Deposit + Lending)", PALETTE["sage"])
 
     if time_grain == "Week":
         cs_plot = expand_to_weekly(cs[["month_label", "ldr", "both_pct"]], ["ldr", "both_pct"], is_additive=False); xc = "period_label"
