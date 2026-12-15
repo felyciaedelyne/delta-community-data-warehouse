@@ -34,15 +34,22 @@ CHART_SEQ = [PALETTE["teal"], PALETTE["navy"], PALETTE["sage"], PALETTE["gold"],
 
 st.markdown(f"""
 <style>
-    #MainMenu, footer, header {{ visibility: hidden; height: 0; }}
-    .stApp {{ background-color: {PALETTE["bg"]}; color: {PALETTE["text"]}; font-family: 'Segoe UI', sans-serif; }}
-    .block-container {{ padding: 0.6rem 1.1rem 0.6rem 1.1rem !important; max-width: 100% !important; }}
-
-    [data-testid="stSidebar"] {{
-        background: linear-gradient(180deg, #13203B 0%, {PALETTE["navy"]} 100%);
-        width: 215px !important; min-width: 215px !important;
+    /* Sembunyikan menu/footer saja, biarkan tombol >> sidebar tetap muncul */
+    #MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"] {{
+        visibility: hidden;
     }}
-    [data-testid="stSidebar"] * {{ color: #F1F5F9 !important; }}
+    header[data-testid="stHeader"] {{
+        background: transparent !important;
+        pointer-events: none;
+    }}
+    [data-testid="collapsedControl"], [data-testid="stExpandSidebarButton"] {{
+        visibility: visible !important;
+        pointer-events: auto !important;
+        background-color: #F4F4F2 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
+        margin: 6px 0 0 6px !important;
+    }}
 
     /* Header Teal Blue Solid */
     .top-bar {{
@@ -100,7 +107,7 @@ st.markdown(f"""
     .kpi-val {{
         font-size: 22px;
         font-weight: 800;
-        color: {PALETTE["navy"]};
+        color: {PALETTE["text"]};
         line-height: 1.2;
         margin-top: 3px;
     }}
@@ -547,7 +554,7 @@ if page == "Overview":
         st.plotly_chart(style_chart(fig3, "⚠️ Attrition Rate (%) per Age Band", 215, show_legend=False), use_container_width=True)
     with c4:
         prod_d = fd_l.groupby("product_name", as_index=False)["deposit_balance_eom"].sum().assign(bal_m=lambda x: x["deposit_balance_eom"] / 1e6)
-        fig4 = px.bar(prod_d.sort_values("bal_m"), y="product_name", x="bal_m", orientation="h", text_auto=".1f", color_discrete_sequence=[PALETTE["text"]])
+        fig4 = px.bar(prod_d.sort_values("bal_m"), y="product_name", x="bal_m", orientation="h", text_auto=".1f", color_discrete_sequence=[PALETTE["navy"]])
         st.plotly_chart(style_chart(fig4, f"💳 Saldo Deposit per Produk ($M) — {end_m_label}", 215, show_legend=False), use_container_width=True)
 
 # ==============================================================================
