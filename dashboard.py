@@ -13,7 +13,7 @@ import streamlit as st
 # ==============================================================================
 st.set_page_config(
     page_title="Delta Community CU | Executive BI Dashboard",
-    page_icon="🌳",
+    page_icon="💳",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -118,6 +118,44 @@ st.markdown(f"""
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+    }}
+
+    /* Background & Padding 1 Layar */
+    .stApp {{ background-color: {PALETTE["bg"]}; color: {PALETTE["text"]}; font-family: 'Segoe UI', sans-serif; }}
+    .block-container {{ padding: 0.6rem 1.1rem 0.6rem 1.1rem !important; max-width: 100% !important; }}
+
+    /* Sidebar Bersih Terang */
+    [data-testid="stSidebar"] {{
+        background-color: #F5F6F8 !important;
+        border-right: 1px solid {PALETTE["border"]};
+        width: 225px !important;
+        min-width: 225px !important;
+    }}
+
+    /* Tombol Navigasi Biasa (Putih + Border Tipis + Teks Tengah) */
+    [data-testid="stSidebar"] button[kind="secondary"] {{
+        background-color: #FFFFFF !important;
+        color: #1E293B !important;
+        border: 1px solid #D1D5DB !important;
+        border-radius: 10px !important;
+        padding: 0.55rem 0.75rem !important;
+        font-weight: 700 !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+    }}
+    [data-testid="stSidebar"] button[kind="secondary"]:hover {{
+        border-color: {PALETTE["teal"]} !important;
+        color: {PALETTE["teal"]} !important;
+        background-color: #F8FAFC !important;
+    }}
+
+    /* Tombol Halaman Aktif (Teal sesuai Header) */
+    [data-testid="stSidebar"] button[kind="primary"] {{
+        background-color: {PALETTE["teal"]} !important;
+        color: #FFFFFF !important;
+        border: 1px solid {PALETTE["teal"]} !important;
+        border-radius: 10px !important;
+        padding: 0.55rem 0.75rem !important;
+        font-weight: 700 !important;
     }}
 </style>
 """, unsafe_allow_html=True)
@@ -417,37 +455,37 @@ NAV_MAP = {
     "🔗 Cross-Subject": "Cross-Subject"
 }
 
+if "page" not in st.session_state:
+    st.session_state.page = "Overview"
+
 with st.sidebar:
     st.markdown(f"""
-    <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.16);margin-bottom:12px;">
+    <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid #E2E8F0;margin-bottom:12px;">
         {get_logo_html(36)}
         <div>
-            <div style="font-size:13.5px;font-weight:800;line-height:1.15;">Delta Community</div>
-            <div style="font-size:10px;color:#D4C373 !important;font-weight:600;">Credit Union BI</div>
+            <div style="font-size:13.5px;font-weight:800;color:#1B2A4A;line-height:1.15;">Delta Community</div>
+            <div style="font-size:10px;color:#1E4DB7;font-weight:700;">Credit Union BI</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
-    selected_nav = st.radio("Navigasi", list(NAV_MAP.keys()), label_visibility="collapsed")
-    page = NAV_MAP[selected_nav]
+    for label, target in NAV_MAP.items():
+        is_active = (st.session_state.page == target)
+        if st.button(label, key=f"nav_{target}", use_container_width=True, type="primary" if is_active else "secondary"):
+            st.session_state.page = target
+            st.rerun()
 
-    st.markdown("---")
-    st.markdown(
-        "<div style='font-size:10px;opacity:0.8;line-height:1.55;'>"
-        "<b>⭐ 3 Star Schema:</b><br>• 👥 Membership<br>• 💰 Deposit<br>• 🏦 Business Lending<br><br>"
-        "<b>🗓️ Data Sintetik:</b><br>Jan 2023 – Des 2025</div>",
-        unsafe_allow_html=True
-    )
-
+page = st.session_state.page
+selected_nav = [k for k, v in NAV_MAP.items() if v == page][0]
 # ==============================================================================
 # 4. HEADER TEAL BLUE & TOP FILTER BAR
 # ==============================================================================
 olap_map = {
-    "Overview": "✨ OLAP: ROLL-UP & SLICING",
-    "Membership": "👥 OLAP: DICING (AGE & CABANG)",
-    "Deposit": "💰 OLAP: SLICE & PIVOT",
-    "Business Lending": "🏦 OLAP: SLICE & SLA CABANG",
-    "Cross-Subject": "🔗 OLAP: CROSS-STAR DIMENSIONS"
+    "Overview": "OLAP: ROLL-UP & SLICING",
+    "Membership": "OLAP: DICING (AGE & CABANG)",
+    "Deposit": "OLAP: SLICE & PIVOT",
+    "Business Lending": "OLAP: SLICE & SLA CABANG",
+    "Cross-Subject": "OLAP: CROSS-STAR DIMENSIONS"
 }
 
 st.markdown(f"""
@@ -456,7 +494,7 @@ st.markdown(f"""
         {get_logo_html(32)}
         <div>
             <div class="top-title">Delta Community Credit Union — {selected_nav}</div>
-            <div class="top-sub">🌳 Single View of Member | Executive BI Dashboard</div>
+            <div class="top-sub">Single View of Member | Executive BI Dashboard</div>
         </div>
     </div>
     <div class="olap-pill">{olap_map[page]}</div>
@@ -464,19 +502,19 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 f1, f2, f3, f4, f5, f6 = st.columns([0.9, 1.1, 1.05, 1.2, 1.15, 0.9])
-with f1: time_grain = st.selectbox("⏱️ Granularitas", ["Month", "Week", "Year"], index=0)
+with f1: time_grain = st.selectbox("Granularitas", ["Month", "Week", "Year"], index=0)
 with f2:
     if time_grain == "Week":
         months_opt = dim_date["month_label"].tolist()
-        sel_period = st.selectbox("📅 Bulan (W1–W4)", months_opt, index=len(months_opt) - 1)
+        sel_period = st.selectbox("Bulan (W1–W4)", months_opt, index=len(months_opt) - 1)
     else:
-        sel_period = st.selectbox("📅 Tahun", ["All Years"] + [str(y) for y in sorted(dim_date["year"].unique())], index=0)
-with f3: sel_reg = st.selectbox("🗺️ Region", ["All Regions"] + sorted(dim_branch["region"].unique().tolist()), index=0)
+        sel_period = st.selectbox("Tahun", ["All Years"] + [str(y) for y in sorted(dim_date["year"].unique())], index=0)
+with f3: sel_reg = st.selectbox("Region", ["All Regions"] + sorted(dim_branch["region"].unique().tolist()), index=0)
 with f4:
     br_pool = dim_branch if sel_reg == "All Regions" else dim_branch[dim_branch["region"] == sel_reg]
-    sel_br = st.selectbox("🏢 Cabang", ["All Branches"] + sorted(br_pool["branch_name"].unique().tolist()), index=0)
-with f5: sel_cat = st.selectbox("📦 Kategori", ["All Categories"] + sorted(dim_product["product_category"].unique().tolist()), index=0)
-with f6: sel_age = st.selectbox("🎂 Age Band", ["All Ages"] + sorted(dim_member["age_band"].unique().tolist()), index=0)
+    sel_br = st.selectbox("Cabang", ["All Branches"] + sorted(br_pool["branch_name"].unique().tolist()), index=0)
+with f5: sel_cat = st.selectbox("Kategori", ["All Categories"] + sorted(dim_product["product_category"].unique().tolist()), index=0)
+with f6: sel_age = st.selectbox("Age Band", ["All Ages"] + sorted(dim_member["age_band"].unique().tolist()), index=0)
 
 # Terapkan Filter
 if time_grain == "Week":
@@ -539,23 +577,23 @@ if page == "Overview":
         fig1.add_trace(go.Scatter(x=tr[x_c], y=tr["dep_m"], name="Deposit ($M)", fill="tozeroy", line=dict(color=PALETTE["teal"], width=2)))
         fig1.add_trace(go.Scatter(x=tr[x_c], y=tr["lnd_m"], name="Loan ($M)", yaxis="y2", line=dict(color=PALETTE["sage"], width=2)))
         fig1.update_layout(yaxis2=dict(overlaying="y", side="right", showgrid=False))
-        st.plotly_chart(style_chart(fig1, f"📈 Tren Deposit vs Lending ($M) — {time_grain}", 225), use_container_width=True)
+        st.plotly_chart(style_chart(fig1, f"Tren Deposit vs Lending ($M) — {time_grain}", 225), use_container_width=True)
     with c2:
         reg_d = fd_l.groupby("region", as_index=False)["deposit_balance_eom"].sum()
         fig2 = px.pie(reg_d, names="region", values="deposit_balance_eom", hole=0.58, color_discrete_sequence=CHART_SEQ)
         fig2.update_traces(textposition="inside", textinfo="percent")
-        st.plotly_chart(style_chart(fig2, f"🗺️ Proporsi Deposit per Region ({end_m_label})", 225), use_container_width=True)
+        st.plotly_chart(style_chart(fig2, f"Proporsi Deposit per Region ({end_m_label})", 225), use_container_width=True)
 
     c3, c4 = st.columns(2)
     with c3:
         age_d = fm.groupby("age_band", as_index=False).agg(c=("closed_member_count", "sum"), a=("active_member_count", "sum"))
         age_d["pct"] = 100.0 * age_d["c"] / age_d["a"].replace(0, np.nan)
         fig3 = px.bar(age_d, x="age_band", y="pct", text_auto=".2f", color_discrete_sequence=[PALETTE["coral"]])
-        st.plotly_chart(style_chart(fig3, "⚠️ Attrition Rate (%) per Age Band", 215, show_legend=False), use_container_width=True)
+        st.plotly_chart(style_chart(fig3, "Attrition Rate (%) per Age Band", 215, show_legend=False), use_container_width=True)
     with c4:
         prod_d = fd_l.groupby("product_name", as_index=False)["deposit_balance_eom"].sum().assign(bal_m=lambda x: x["deposit_balance_eom"] / 1e6)
         fig4 = px.bar(prod_d.sort_values("bal_m"), y="product_name", x="bal_m", orientation="h", text_auto=".1f", color_discrete_sequence=[PALETTE["navy"]])
-        st.plotly_chart(style_chart(fig4, f"💳 Saldo Deposit per Produk ($M) — {end_m_label}", 215, show_legend=False), use_container_width=True)
+        st.plotly_chart(style_chart(fig4, f"Saldo Deposit per Produk ($M) — {end_m_label}", 215, show_legend=False), use_container_width=True)
 
 # ==============================================================================
 # HALAMAN 2: MEMBERSHIP
@@ -579,12 +617,12 @@ elif page == "Membership":
         age_d = fm.groupby("age_band", as_index=False).agg(c=("closed_member_count", "sum"), a=("active_member_count", "sum"))
         age_d["pct"] = 100.0 * age_d["c"] / age_d["a"].replace(0, np.nan)
         fig1 = px.bar(age_d, x="age_band", y="pct", text_auto=".2f", color_discrete_sequence=[PALETTE["coral"]])
-        st.plotly_chart(style_chart(fig1, "🎂 Attrition Rate (%) menurut Age Band", 225, show_legend=False), use_container_width=True)
+        st.plotly_chart(style_chart(fig1, "Attrition Rate (%) menurut Age Band", 225, show_legend=False), use_container_width=True)
     with c2:
         br_d = fm.groupby(["region", "branch_name"], as_index=False).agg(c=("closed_member_count", "sum"), a=("active_member_count", "sum"))
         br_d["pct"] = 100.0 * br_d["c"] / br_d["a"].replace(0, np.nan)
         fig2 = px.bar(br_d.sort_values("pct"), y="branch_name", x="pct", color="region", orientation="h", color_discrete_sequence=CHART_SEQ)
-        st.plotly_chart(style_chart(fig2, "🏢 Attrition Rate (%) per Cabang", 225), use_container_width=True)
+        st.plotly_chart(style_chart(fig2, "Attrition Rate (%) per Cabang", 225), use_container_width=True)
 
     if time_grain == "Week":
         tr_m = expand_to_weekly(mm[["month_label", "new_m", "closed_m"]], ["new_m", "closed_m"], is_additive=True); xm = "period_label"
@@ -598,7 +636,7 @@ elif page == "Membership":
     fig3.add_trace(go.Bar(x=tr_m[xm], y=tr_m["new_m"], name="New Members", marker_color=PALETTE["sage"]))
     fig3.add_trace(go.Bar(x=tr_m[xm], y=tr_m["closed_m"], name="Closed", marker_color=PALETTE["coral"]))
     fig3.update_layout(barmode="group")
-    st.plotly_chart(style_chart(fig3, f"📊 New Members vs Closed Memberships ({time_grain})", 215), use_container_width=True)
+    st.plotly_chart(style_chart(fig3, f"New Members vs Closed Memberships ({time_grain})", 215), use_container_width=True)
 
 # ==============================================================================
 # HALAMAN 3: DEPOSIT
@@ -616,7 +654,7 @@ elif page == "Deposit":
     dp = fd.groupby([g_col, "product_name"], as_index=False)["deposit_balance_eom"].sum().assign(bal_m=lambda x: x["deposit_balance_eom"] / 1e6)
     dp[g_col] = dp[g_col].astype(str)
     fig_d = px.area(dp, x=g_col, y="bal_m", color="product_name", color_discrete_sequence=CHART_SEQ)
-    st.plotly_chart(style_chart(fig_d, f"🌊 Pertumbuhan Saldo Deposit ($M) per Produk ({time_grain})", 240), use_container_width=True)
+    st.plotly_chart(style_chart(fig_d, f"Pertumbuhan Saldo Deposit ($M) per Produk ({time_grain})", 240), use_container_width=True)
 
     piv = pd.pivot_table(fd_l, values="deposit_balance_eom", index="region", columns="product_name", aggfunc="sum", margins=True, margins_name="Total").fillna(0) / 1e6
     st.markdown(f"<div style='font-size:12px;font-weight:700;color:{PALETTE['navy']};margin-bottom:4px;'>📋 OLAP PIVOT: Saldo Deposit ($ Juta) — Region × Produk ({end_m_label})</div>", unsafe_allow_html=True)
@@ -642,12 +680,12 @@ elif page == "Business Lending":
         dp = fl.groupby("product_name", as_index=False).agg(d=("delinquent_balance_eom", "sum"), b=("loan_balance_eom", "sum"))
         dp["pct"] = 100.0 * dp["d"] / dp["b"].replace(0, np.nan)
         fig1 = px.bar(dp.sort_values("pct", ascending=False), x="product_name", y="pct", text_auto=".2f", color_discrete_sequence=[PALETTE["coral"]])
-        st.plotly_chart(style_chart(fig1, "🚨 Delinquency Rate (%) per Produk Lending", 380, show_legend=False), use_container_width=True)
+        st.plotly_chart(style_chart(fig1, "Delinquency Rate (%) per Produk Lending", 380, show_legend=False), use_container_width=True)
     with c2:
         db = fl.groupby(["region", "branch_name"], as_index=False).agg(t=("days_to_fund_total", "sum"), c=("loans_funded_count", "sum"))
         db["days"] = db["t"] / db["c"].replace(0, np.nan)
         fig2 = px.bar(db.sort_values("days"), y="branch_name", x="days", color="region", orientation="h", color_discrete_sequence=CHART_SEQ)
-        st.plotly_chart(style_chart(fig2, "⏱️ Rata-rata Days to Fund per Cabang (SLA)", 380), use_container_width=True)
+        st.plotly_chart(style_chart(fig2, "Rata-rata Days to Fund per Cabang (SLA)", 380), use_container_width=True)
 
 # ==============================================================================
 # HALAMAN 5: CROSS-SUBJECT
@@ -675,7 +713,7 @@ elif page == "Cross-Subject":
     c1, c2 = st.columns(2)
     with c1:
         fig1 = px.line(cs_plot, x=xc, y="ldr", markers=True, color_discrete_sequence=[PALETTE["teal"]])
-        st.plotly_chart(style_chart(fig1, f"⚖️ Tren Loan-to-Deposit Ratio (%) — {time_grain}", 380, show_legend=False), use_container_width=True)
+        st.plotly_chart(style_chart(fig1, f"Tren Loan-to-Deposit Ratio (%) — {time_grain}", 380, show_legend=False), use_container_width=True)
     with c2:
         fig2 = px.line(cs_plot, x=xc, y="both_pct", markers=True, color_discrete_sequence=[PALETTE["sage"]])
-        st.plotly_chart(style_chart(fig2, f"🔗 Tren Share of Members with Both Products (%) — {time_grain}", 380, show_legend=False), use_container_width=True)
+        st.plotly_chart(style_chart(fig2, f"Tren Share of Members with Both Products (%) — {time_grain}", 380, show_legend=False), use_container_width=True)
