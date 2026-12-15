@@ -1,5 +1,6 @@
 import streamlit as st
 
+#Konfigurasi warna
 PALETTE = {
     "navy": "#003893",
     "teal": "#0096A4",
@@ -13,6 +14,7 @@ PALETTE = {
     "border": "#E2E8F0",
 }
 
+#Urutan warna grafik
 CHART_SEQ = [
     PALETTE["teal"],
     PALETTE["navy"],
@@ -22,23 +24,16 @@ CHART_SEQ = [
     "#4A7C9B",
 ]
 
+#Navigasi halaman
 NAV_MAP = {
-    "📊 Overview": "Overview",
-    "👥 Membership": "Membership",
-    "💰 Deposit": "Deposit",
-    "🏦 Business Lending": "Business Lending",
-    "🔗 Cross-Subject": "Cross-Subject",
+    "Overview": "Overview",
+    "Membership": "Membership",
+    "Deposit": "Deposit",
+    "Business Lending": "Business Lending",
+    "Cross-Subject": "Cross-Subject",
 }
 
-OLAP_MAP = {
-    "Overview": "OLAP: ROLL-UP & SLICING",
-    "Membership": "OLAP: DICING (AGE & CABANG)",
-    "Deposit": "OLAP: SLICE & PIVOT",
-    "Business Lending": "OLAP: SLICE & SLA CABANG",
-    "Cross-Subject": "OLAP: CROSS-STAR DIMENSIONS",
-}
-
-
+#Fungsi yang mengatur tampilan dashboard
 def inject_styles():
     st.markdown(f"""
     <style>
@@ -80,7 +75,7 @@ def inject_styles():
             justify-content: space-between;
             box-shadow: 0 2px 8px rgba(30, 77, 183, 0.22);
         }}
-        .top-title {{ font-size: 16px; font-weight: 800; margin: 0; line-height: 1.2; }}
+        .top-title {{ font-size: 22px; font-weight: 800; margin: 0; line-height: 1.2; }}
         .top-sub {{ font-size: 10.5px; opacity: 0.9; margin-top: 1px; }}
         .olap-pill {{
             background: rgba(255,255,255,0.16);
@@ -118,7 +113,7 @@ def inject_styles():
             margin-bottom: 6px;
         }}
         .kpi-lbl {{
-            font-size: 11.5px;
+            font-size: 12px;
             font-weight: 700;
             color: {PALETTE["muted"]};
             text-transform: uppercase;
@@ -127,7 +122,7 @@ def inject_styles():
             text-overflow: ellipsis;
         }}
         .kpi-val {{
-            font-size: 22px;
+            font-size: 20px;
             font-weight: 800;
             color: {PALETTE["text"]};
             line-height: 1.2;

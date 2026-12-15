@@ -3,7 +3,7 @@ import base64
 import streamlit as st
 from config import PALETTE
 
-
+#Menampilkan logo dashboard
 def get_logo_html(size=34):
     for fname in ["image_211de1.png", "logo.png", "logo_square.png"]:
         if os.path.exists(fname):
@@ -20,7 +20,7 @@ def get_logo_html(size=34):
     </svg>
     """
 
-
+#Membuat KPI card
 def kpi_card(label, value, sub="", accent=PALETTE["teal"], sub_color=PALETTE["navy"]):
     st.markdown(f"""
     <div class="kpi-card" style="border-top-color:{accent};">
@@ -30,12 +30,12 @@ def kpi_card(label, value, sub="", accent=PALETTE["teal"], sub_color=PALETTE["na
     </div>
     """, unsafe_allow_html=True)
 
-
+#Mengatur tampilan grafik dalam dashboard
 def style_chart(fig, title, height=225, show_legend=True):
     fig.update_layout(
         title=dict(
             text=title,
-            font=dict(size=14, color=PALETTE["navy"]),
+            font=dict(size=20, color=PALETTE["navy"]),
             x=0.5,
             xanchor="center",
             y=0.95,

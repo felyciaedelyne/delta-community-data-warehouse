@@ -9,21 +9,25 @@ from views.deposit import render_deposit
 from views.lending import render_lending
 from views.cross_subject import render_cross_subject
 
+#Konfigurasi halaman
 st.set_page_config(
     page_title="Delta Community CU | Executive BI Dashboard",
-    page_icon="💳",
+    page_icon="",
     layout="wide",
-    initial_sidebar_state="expanded",
-)
+    initial_sidebar_state="expanded")
 
+#Menerapkan design dashboard
 inject_styles()
 
+#Memuat data dari DW
 dim_date, dim_branch, dim_product, dim_member, fm_all, fd_all, fl_all = load_dw()
 
+#Menampilkan navigasi dan header
 page, selected_nav = render_sidebar()
 render_header(selected_nav, page)
 ctx = render_filters_and_slice(dim_date, dim_branch, dim_product, dim_member, fm_all, fd_all, fl_all)
 
+#Menentukan halaman yang ditampilkan
 if page == "Overview":
     render_overview(ctx, fm_all)
 elif page == "Membership":

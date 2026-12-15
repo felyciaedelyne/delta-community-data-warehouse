@@ -5,11 +5,11 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-
+#Menyamarkan informasi pribadi
 def tokenize_pii(val):
     return None if pd.isna(val) else "TKN-" + hashlib.sha256(str(val).encode()).hexdigest()[:16].upper()
 
-
+#Memuat data
 @st.cache_data(show_spinner="Memuat data Delta Community CU...")
 def load_dw():
     rng = np.random.default_rng(42)
@@ -18,6 +18,7 @@ def load_dw():
     except ValueError:
         month_ends = pd.date_range("2023-01-31", "2025-12-31", freq="M")
 
+    #Memeriksa raw data
     raw_dir = "data/raw"
     files = [
         "branch_master.csv", "product_catalog.csv", "core_members.csv",
@@ -63,6 +64,7 @@ def load_dw():
         b_codes = df_branch["branch_code"].tolist()
         members, m_c = [], 1
 
+        #Membuat data anggota
         def make_m(mid, jdt):
             ab = rng.choice(age_bands, p=age_probs)
             bc = rng.choice(b_codes)
@@ -95,6 +97,7 @@ def load_dw():
                 m_c += 1
         df_members = pd.DataFrame(members)
 
+        #Membuat data deposito 
         dep_bal, acc_c = [], 1
         dep_p = ["PRD_DEP_01", "PRD_DEP_02", "PRD_DEP_03", "PRD_DEP_04"]
         ranges = {"PRD_DEP_01": (1500, 7500), "PRD_DEP_02": (5000, 22000), "PRD_DEP_03": (15000, 55000), "PRD_DEP_04": (10000, 45000)}
@@ -122,6 +125,7 @@ def load_dw():
                             "deposit_net_change": round(bal - prev, 2),
                         })
 
+        #Membuat data pinjaman
         l_apps, l_bal, app_c = [], [], 1
         lnd_p = ["PRD_LND_01", "PRD_LND_02", "PRD_LND_03"]
         elig = df_members.sample(frac=0.14, random_state=42).to_dict("records")
@@ -190,6 +194,7 @@ def load_dw():
     df_m["close_date"] = pd.to_datetime(df_m["close_date"], errors="coerce")
     df_m["status"] = df_m["status"].astype(str).str.strip().str.title()
 
+    #Membersihkan dan melindungi data anggota
     dim_member = df_m[~(df_m.duplicated(subset=["member_id"], keep="first") | df_m["branch_code"].isna())].copy()
     dim_member["full_name_token"] = dim_member["full_name"].apply(tokenize_pii)
     dim_member["national_id_token"] = dim_member["national_id"].apply(tokenize_pii)
@@ -252,6 +257,8 @@ def load_dw():
         .merge(dim_branch[["branch_code", "branch_name", "region"]], on="branch_code", how="left")
         .merge(m_lkp, on="member_id", how="left")
     )
+
+    #Menggabungkan tabel
     fact_deposit = (
         fact_deposit.merge(dim_date, on=["date_key", "month_end_date"], how="left")
         .merge(dim_branch[["branch_code", "branch_name", "region"]], on="branch_code", how="left")
@@ -265,9 +272,10 @@ def load_dw():
         .merge(m_lkp, on="member_id", how="left")
     )
 
+    #Mengembalikan hasil DW
     return dim_date, dim_branch, dim_product, dim_member, fact_membership, fact_deposit, fact_lending
 
-
+#Mengubah data bulanan menjadi mingguan
 def expand_to_weekly(df_monthly, val_cols, is_additive=True):
     weights = [0.23, 0.26, 0.24, 0.27]
     rows = []

@@ -1,8 +1,7 @@
 import streamlit as st
-from config import OLAP_MAP
 from components.ui import get_logo_html
 
-
+#Melakukan reset filter ke default
 def reset_filters():
     st.session_state["f_grain"] = "Month"
     st.session_state["f_period"] = "All Years"
@@ -11,26 +10,24 @@ def reset_filters():
     st.session_state["f_cat"] = "All Categories"
     st.session_state["f_age"] = "All Ages"
 
-
+#Menampilkan header dashboard
 def render_header(selected_nav, page):
     st.markdown(f"""
     <div class="top-bar">
         <div style="display:flex;align-items:center;gap:10px;">
             {get_logo_html(32)}
             <div>
-                <div class="top-title">Delta Community Credit Union — {selected_nav}</div>
-                <div class="top-sub">Single View of Member | Executive BI Dashboard</div>
+                <div class="top-title">Delta Community Credit Union - {selected_nav}</div>
             </div>
         </div>
-        <div class="olap-pill">{OLAP_MAP[page]}</div>
     </div>
     """, unsafe_allow_html=True)
 
-
+#Menampilkan 6 filters dan tombol reset
 def render_filters_and_slice(dim_date, dim_branch, dim_product, dim_member, fm_all, fd_all, fl_all):
     f1, f2, f3, f4, f5, f6, f7 = st.columns([0.85, 1.05, 1.0, 1.15, 1.1, 0.85, 0.65])
     with f1:
-        time_grain = st.selectbox("Granularitas", ["Month", "Week", "Year"], index=0, key="f_grain")
+        time_grain = st.selectbox("Granularity", ["Month", "Week", "Year"], index=0, key="f_grain")
     with f2:
         if time_grain == "Week":
             months_opt = dim_date["month_label"].tolist()
@@ -49,9 +46,9 @@ def render_filters_and_slice(dim_date, dim_branch, dim_product, dim_member, fm_a
         br_opt = ["All Branches"] + sorted(br_pool["branch_name"].unique().tolist())
         if st.session_state.get("f_br") not in br_opt:
             st.session_state["f_br"] = "All Branches"
-        sel_br = st.selectbox("Cabang", br_opt, key="f_br")
+        sel_br = st.selectbox("Branch", br_opt, key="f_br")
     with f5:
-        sel_cat = st.selectbox("Kategori", ["All Categories"] + sorted(dim_product["product_category"].unique().tolist()), index=0, key="f_cat")
+        sel_cat = st.selectbox("Category", ["All Categories"] + sorted(dim_product["product_category"].unique().tolist()), index=0, key="f_cat")
     with f6:
         sel_age = st.selectbox("Age Band", ["All Ages"] + sorted(dim_member["age_band"].unique().tolist()), index=0, key="f_age")
     with f7:
