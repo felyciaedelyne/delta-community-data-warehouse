@@ -1,0 +1,13 @@
+branch_code,branch_name,region,city,state
+BR01,Atlanta Midtown,Central Metro,Atlanta,GA
+BR02,Buckhead,Central Metro,Atlanta,GA
+BR03,Downtown Peachtree,Central Metro,Atlanta,GA
+BR04,Alpharetta,North Metro,Alpharetta,GA
+BR05,Marietta,North Metro,Marietta,GA
+BR06,Roswell,North Metro,Roswell,GA
+BR07,Peachtree City,South Metro,Peachtree City,GA
+BR08,Newnan,South Metro,Newnan,GA
+BR09,Fayetteville,South Metro,Fayetteville,GA
+BR10,Decatur,East Metro,Decatur,GA
+BR11,Snellville,East Metro,Snellville,GA
+BR12,Conyers,East Metro,Conyers,GA

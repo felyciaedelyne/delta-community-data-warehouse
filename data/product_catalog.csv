@@ -1,0 +1,8 @@
+product_code,product_name,product_family,product_category
+PRD_DEP_01,Basic Checking,Deposit,Transactional
+PRD_DEP_02,Premier Savings,Deposit,Savings
+PRD_DEP_03,Money Market,Deposit,High-Yield
+PRD_DEP_04,Certificate,Deposit,Term Deposit
+PRD_LND_01,Business Term Loan,Lending,Term Financing
+PRD_LND_02,Business Line of Credit,Lending,Revolving Credit
+PRD_LND_03,Commercial Real Estate Loan,Lending,Real Estate
