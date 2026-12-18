@@ -29,6 +29,7 @@ def load_dw():
         df_branch = pd.read_csv(f"{raw_dir}/branch_master.csv")
         df_product = pd.read_csv(f"{raw_dir}/product_catalog.csv")
         df_members = pd.read_csv(f"{raw_dir}/core_members.csv")
+        df_accounts = pd.read_csv(f"{raw_dir}/core_accounts.csv")
         df_dep_bal = pd.read_csv(f"{raw_dir}/deposit_balances_monthly.csv")
         df_loan_apps = pd.read_csv(f"{raw_dir}/loan_applications.csv")
         df_loan_bal = pd.read_csv(f"{raw_dir}/loan_balances_monthly.csv")
@@ -99,6 +100,7 @@ def load_dw():
 
         #Membuat data deposito 
         dep_bal, acc_c = [], 1
+        acc_rows = []
         dep_p = ["PRD_DEP_01", "PRD_DEP_02", "PRD_DEP_03", "PRD_DEP_04"]
         ranges = {"PRD_DEP_01": (1500, 7500), "PRD_DEP_02": (5000, 22000), "PRD_DEP_03": (15000, 55000), "PRD_DEP_04": (10000, 45000)}
         for r in df_members.itertuples(index=False):
@@ -109,6 +111,15 @@ def load_dw():
                 aid = f"ACC{acc_c:07d}"
                 acc_c += 1
                 od = mj + timedelta(days=int(rng.integers(0, 10)))
+                acc_rows.append({
+                    "account_id": aid,
+                    "member_id": r.member_id,
+                    "product_code": pc,
+                    "branch_code": r.branch_code,
+                    "open_date": od.strftime("%Y-%m-%d"),
+                    "close_date": mc.strftime("%Y-%m-%d") if mc is not None else None,
+                    "account_status": "Closed" if mc is not None else "Active",
+                })
                 bal = float(rng.uniform(*ranges[pc]))
                 for me in month_ends:
                     if od <= me and (mc is None or mc > me):
@@ -183,6 +194,7 @@ def load_dw():
                     "application_status": sta,
                 })
 
+        df_accounts = pd.DataFrame(acc_rows)
         df_dep_bal = pd.DataFrame(dep_bal)
         df_loan_apps = pd.DataFrame(l_apps)
         df_loan_bal = pd.DataFrame(l_bal)
@@ -233,6 +245,25 @@ def load_dw():
     fact_lending = fact_lending[fact_lending["month_end_date"].isin(set(dim_date["month_end_date"]))].copy()
     fact_lending["date_key"] = pd.to_datetime(fact_lending["month_end_date"]).dt.strftime("%Y%m%d").astype(int)
 
+    #Membuat dimensi akun (rekening deposit, pinjaman, dan pengajuan beserta tanggal tonggaknya)
+    acc_cols = ["account_id", "application_id", "account_type", "account_status",
+                "open_date", "close_date", "application_date", "approval_date", "funding_date"]
+    dep_acc = df_accounts[df_accounts["member_id"].isin(valid_m)].copy()
+    dep_acc["application_id"] = None
+    dep_acc["account_type"] = "Deposit"
+    for c in ["application_date", "approval_date", "funding_date"]:
+        dep_acc[c] = pd.NaT
+    lnd_acc = apps_c[["account_id", "application_id", "application_date", "approval_date", "funding_date", "application_status"]].copy()
+    lnd_acc["open_date"] = lnd_acc["funding_date"]
+    lnd_acc["close_date"] = pd.NaT
+    lnd_acc["account_type"] = np.where(lnd_acc["funding_date"].notna(), "Loan", "Loan Application")
+    lnd_acc = lnd_acc.rename(columns={"application_status": "account_status"})
+    dim_account = pd.concat([dep_acc[acc_cols], lnd_acc[acc_cols]], ignore_index=True)
+    for c in ["open_date", "close_date", "application_date", "approval_date", "funding_date"]:
+        dim_account[c] = pd.to_datetime(dim_account[c], errors="coerce")
+    dim_account = dim_account.sort_values(["account_type", "account_id", "application_id"], na_position="last").reset_index(drop=True)
+    dim_account.insert(0, "account_key", np.arange(1, len(dim_account) + 1))
+
     dep_cnt = fact_deposit.groupby(["month_end_date", "member_id"]).size().reset_index(name="dep_cnt")
     lnd_cnt = lb_c[lb_c["loan_balance_eom"] > 0].groupby(["month_end_date", "member_id"]).size().reset_index(name="lnd_cnt")
     m_base = dim_member[["member_id", "branch_code", "member_since_date", "close_date"]].copy()
@@ -264,6 +295,7 @@ def load_dw():
         .merge(dim_branch[["branch_code", "branch_name", "region"]], on="branch_code", how="left")
         .merge(dim_product, on="product_code", how="left")
         .merge(m_lkp, on="member_id", how="left")
+        .merge(dim_account.loc[dim_account["account_type"] == "Deposit", ["account_id", "account_key"]], on="account_id", how="left")
     )
     fact_lending = (
         fact_lending.merge(dim_date, on=["date_key", "month_end_date"], how="left")
@@ -273,7 +305,7 @@ def load_dw():
     )
 
     #Mengembalikan hasil DW
-    return dim_date, dim_branch, dim_product, dim_member, fact_membership, fact_deposit, fact_lending
+    return dim_date, dim_branch, dim_product, dim_member, fact_membership, fact_deposit, fact_lending, dim_account
 
 #Mengubah data bulanan menjadi mingguan
 def expand_to_weekly(df_monthly, val_cols, is_additive=True):

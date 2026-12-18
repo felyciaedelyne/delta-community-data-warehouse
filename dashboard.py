@@ -20,7 +20,7 @@ st.set_page_config(
 inject_styles()
 
 #Memuat data dari DW
-dim_date, dim_branch, dim_product, dim_member, fm_all, fd_all, fl_all = load_dw()
+dim_date, dim_branch, dim_product, dim_member, fm_all, fd_all, fl_all, dim_account = load_dw()
 
 #Menampilkan navigasi dan header
 page, selected_nav = render_sidebar()
