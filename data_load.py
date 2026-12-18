@@ -231,15 +231,15 @@ def load_dw():
     apps_c["appr_me"] = pd.to_datetime(apps_c["approval_date"]).dt.to_period("M").dt.to_timestamp("M").dt.strftime("%Y-%m-%d")
     apps_c["fund_me"] = pd.to_datetime(apps_c["funding_date"]).dt.to_period("M").dt.to_timestamp("M").dt.strftime("%Y-%m-%d")
 
-    rec = apps_c.groupby(["app_me", "member_id", "product_code", "branch_code"]).size().reset_index(name="applications_received").rename(columns={"app_me": "month_end_date"})
-    appr = apps_c.dropna(subset=["appr_me"]).groupby(["appr_me", "member_id", "product_code", "branch_code"]).size().reset_index(name="applications_approved").rename(columns={"appr_me": "month_end_date"})
-    fund = apps_c.dropna(subset=["fund_me"]).groupby(["fund_me", "member_id", "product_code", "branch_code"]).agg(loans_funded_count=("application_id", "count"), days_to_fund_total=("days_to_fund", "sum")).reset_index().rename(columns={"fund_me": "month_end_date"})
-    lbal = lb_c.groupby(["month_end_date", "member_id", "product_code", "branch_code"]).agg(loan_balance_eom=("loan_balance_eom", "sum"), delinquent_balance_eom=("delinquent_balance_eom", "sum")).reset_index()
+    rec = apps_c.groupby(["app_me", "application_id", "member_id", "product_code", "branch_code"]).size().reset_index(name="applications_received").rename(columns={"app_me": "month_end_date"})
+    appr = apps_c.dropna(subset=["appr_me"]).groupby(["appr_me", "application_id", "member_id", "product_code", "branch_code"]).size().reset_index(name="applications_approved").rename(columns={"appr_me": "month_end_date"})
+    fund = apps_c.dropna(subset=["fund_me"]).groupby(["fund_me", "application_id", "member_id", "product_code", "branch_code"]).agg(loans_funded_count=("application_id", "count"), days_to_fund_total=("days_to_fund", "sum")).reset_index().rename(columns={"fund_me": "month_end_date"})
+    lbal = lb_c.groupby(["month_end_date", "application_id", "member_id", "product_code", "branch_code"]).agg(loan_balance_eom=("loan_balance_eom", "sum"), delinquent_balance_eom=("delinquent_balance_eom", "sum")).reset_index()
 
     fact_lending = (
-        lbal.merge(rec, on=["month_end_date", "member_id", "product_code", "branch_code"], how="outer")
-        .merge(appr, on=["month_end_date", "member_id", "product_code", "branch_code"], how="outer")
-        .merge(fund, on=["month_end_date", "member_id", "product_code", "branch_code"], how="outer")
+        lbal.merge(rec, on=["month_end_date", "application_id", "member_id", "product_code", "branch_code"], how="outer")
+        .merge(appr, on=["month_end_date", "application_id", "member_id", "product_code", "branch_code"], how="outer")
+        .merge(fund, on=["month_end_date", "application_id", "member_id", "product_code", "branch_code"], how="outer")
         .fillna(0)
     )
     fact_lending = fact_lending[fact_lending["month_end_date"].isin(set(dim_date["month_end_date"]))].copy()
@@ -248,15 +248,22 @@ def load_dw():
     #Membuat dimensi akun (rekening deposit, pinjaman, dan pengajuan beserta tanggal tonggaknya)
     acc_cols = ["account_id", "application_id", "account_type", "account_status",
                 "open_date", "close_date", "application_date", "approval_date", "funding_date"]
-    dep_acc = df_accounts[df_accounts["member_id"].isin(valid_m)].copy()
+    #core_accounts memuat rekening deposit dan pinjaman: ambil hanya deposit (pinjaman berasal dari pengajuan).
+    #Rekening yang member_id-nya rusak di core_accounts tetap dimuat bila saldonya masih ada di fact_deposit.
+    dep_codes = set(dim_product.loc[dim_product["product_family"] == "Deposit", "product_code"])
+    dep_acc = df_accounts[
+        df_accounts["product_code"].isin(dep_codes)
+        & (df_accounts["member_id"].isin(valid_m) | df_accounts["account_id"].isin(fact_deposit["account_id"]))
+    ].copy()
     dep_acc["application_id"] = None
     dep_acc["account_type"] = "Deposit"
     for c in ["application_date", "approval_date", "funding_date"]:
         dep_acc[c] = pd.NaT
     lnd_acc = apps_c[["account_id", "application_id", "application_date", "approval_date", "funding_date", "application_status"]].copy()
-    lnd_acc["open_date"] = lnd_acc["funding_date"]
+    is_funded = lnd_acc["application_status"] == "Funded"
+    lnd_acc["open_date"] = lnd_acc["funding_date"].where(is_funded)
     lnd_acc["close_date"] = pd.NaT
-    lnd_acc["account_type"] = np.where(lnd_acc["funding_date"].notna(), "Loan", "Loan Application")
+    lnd_acc["account_type"] = np.where(is_funded, "Loan", "Loan Application")
     lnd_acc = lnd_acc.rename(columns={"application_status": "account_status"})
     dim_account = pd.concat([dep_acc[acc_cols], lnd_acc[acc_cols]], ignore_index=True)
     for c in ["open_date", "close_date", "application_date", "approval_date", "funding_date"]:
@@ -302,6 +309,7 @@ def load_dw():
         .merge(dim_branch[["branch_code", "branch_name", "region"]], on="branch_code", how="left")
         .merge(dim_product, on="product_code", how="left")
         .merge(m_lkp, on="member_id", how="left")
+        .merge(dim_account.loc[dim_account["account_type"] != "Deposit", ["application_id", "account_key"]], on="application_id", how="left")
     )
 
     #Mengembalikan hasil DW
