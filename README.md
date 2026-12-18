@@ -2,9 +2,6 @@
 
 Implementasi proyek *Business Intelligence and Data Warehousing* (BI/DW) untuk studi kasus **Delta Community Credit Union**. Proyek ini mengintegrasikan proses ETL (*Extract, Transform, Load*), pemodelan *Data Warehouse* berpola **Fact Constellation (3 Star Schema)** dengan **5 Conformed Dimensions**, kueri analitik **OLAP** berbasis MySQL, serta **Dashboard BI interaktif** menggunakan Streamlit dan Plotly.
 
-> **Deskripsi Singkat (untuk GitHub / Google Drive):**  
-> Proyek *end-to-end* Business Intelligence & Data Warehousing untuk studi kasus Delta Community Credit Union yang mencakup pipeline ETL & pembersihan data, tokenisasi PII (SHA-256), model *Fact Constellation* (3 tabel fakta & 5 *conformed dimensions*), kueri SQL OLAP, serta *dashboard* interaktif 5 halaman berbasis Streamlit dan Plotly untuk periode 2023–2025.
-
 ---
 
 ## Fitur Utama
