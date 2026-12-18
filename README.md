@@ -1,4 +1,4 @@
-# Dashboard & Data Warehouse BI — Delta Community Credit Union
+# Dashboard & Data Warehouse BI - Delta Community Credit Union
 
 Implementasi proyek *Business Intelligence and Data Warehousing* (BI/DW) untuk studi kasus **Delta Community Credit Union**. Proyek ini mengintegrasikan proses ETL (*Extract, Transform, Load*), pemodelan *Data Warehouse* berpola **Fact Constellation (3 Star Schema)** dengan **5 Conformed Dimensions**, kueri analitik **OLAP** berbasis MySQL, serta **Dashboard BI interaktif** menggunakan Streamlit dan Plotly.
 
