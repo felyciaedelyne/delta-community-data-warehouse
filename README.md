@@ -99,3 +99,10 @@ Dashboard BIDW Delta Community/
 ## Catatan Dataset
 
 Seluruh data pada folder `data/` merupakan **dataset sintetik** yang dirancang khusus untuk simulasi akademik (mencakup 36 akhir bulan dari Januari 2023 hingga Desember 2025). Angka, tren, dan temuan pada *dashboard* maupun kueri SQL digunakan untuk mendemonstrasikan arsitektur *Data Warehouse* dan analisis *Business Intelligence*, bukan merepresentasikan data operasional atau keuangan aktual dari Delta Community Credit Union.
+
+---
+
+## Kelompok
+- Samuel Lie | [@Lightzss](https://github.com/Lightzss) |
+- Felycia Edelyne Irwan | [@felyciaedelyne](https://github.com/felyciaedelyne) |
+- Livia Christina| [@livi](https://github.com/livi) |
