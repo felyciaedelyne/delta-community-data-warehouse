@@ -105,4 +105,4 @@ Seluruh data pada folder `data/` merupakan **dataset sintetik** yang dirancang k
 ## Kelompok
 - Samuel Lie | [@Lightzss](https://github.com/Lightzss) |
 - Felycia Edelyne Irwan | [@felyciaedelyne](https://github.com/felyciaedelyne) |
-- Livia Christina| [@livi](https://github.com/livi) |
+- Livia Christina | [@liviachristina3012](https://github.com/ liviachristina3012) |
